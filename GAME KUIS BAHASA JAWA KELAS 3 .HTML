@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="jv">
+<head>
+  <meta charset="UTF-8">
+  <title>Game Basa Jawa Esai - Kelas 3</title>
+  <style>
+    body {
+      font-family: "Comic Sans MS", sans-serif;
+      background: linear-gradient(135deg, #fbcfe8, #d8b4fe, #bfdbfe);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .ornamen {
+      position: absolute;
+      font-size: 40px;
+      opacity: 0.6;
+      animation: float 6s ease-in-out infinite;
+    }
+    .ornamen:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+    .ornamen:nth-child(2) { top: 20%; right: 15%; animation-delay: 1s; }
+    .ornamen:nth-child(3) { bottom: 15%; left: 20%; animation-delay: 2s; }
+    .ornamen:nth-child(4) { bottom: 10%; right: 10%; animation-delay: 3s; }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+      animation: fadeIn 1s ease-in;
+      position: relative;
+      z-index: 10;
+    }
+    h1 {
+      color: #7c3aed;
+      margin-bottom: 10px;
+    }
+    .progress {
+      background: #e5e7eb;
+      border-radius: 20px;
+      height: 15px;
+      margin: 15px 0;
+      overflow: hidden;
+    }
+    .progress-bar {
+      background: #10b981;
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .question {
+      font-size: 20px;
+      margin: 15px 0;
+      animation: fadeIn 0.5s ease-in;
+    }
+    input[type="text"] {
+      width: 80%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 2px solid #c4b5fd;
+      margin-top: 10px;
+      font-size: 16px;
+      outline: none;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    #submit-btn {
+      background: #3b82f6;
+      color: white;
+    }
+    #submit-btn:hover {
+      background: #2563eb;
+      transform: scale(1.05);
+    }
+    #next-btn {
+      background: #10b981;
+      color: white;
+      display: none;
+    }
+    #next-btn:hover {
+      background: #059669;
+      transform: scale(1.05);
+    }
+    #result {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+      color: #d946ef;
+      animation: fadeIn 1s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ornamen mengambang -->
+  <div class="ornamen">🎈</div>
+  <div class="ornamen">⭐</div>
+  <div class="ornamen">🎉</div>
+  <div class="ornamen">🌟</div>
+
+  <div class="container">
+    <h1>Game Basa Jawa 🎮</h1>
+    <div class="progress">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div id="quiz">
+      <div class="question" id="question">Soal tampil nang kene...</div>
+      <input type="text" id="answer" placeholder="Tulis jawabanmu...">
+      <div>
+        <button id="submit-btn">Kirim Jawaban</button>
+        <button id="next-btn">Soal Sabanjuré ➡</button>
+      </div>
+    </div>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const quizData = [
+      { question: "1. Tembung krama alus saka 'mangan' yaiku ...", answer: "dhahar" },
+      { question: "2. Basa krama saka 'turu' yaiku ...", answer: "tilem" },
+      { question: "3. Tembung 'adhus' tegese ing basa Indonesia ...", answer: "mandi" },
+      { question: "4. Tembung 'bapak' ing basa krama yaiku ...", answer: "rama" },
+      { question: "5. Yen arep matur 'aku sekolah' nganggo basa krama yaiku ...", answer: "kula tindak sekolah" },
+      { question: "6. Tembung 'ibu' ing basa krama yaiku ...", answer: "ibunipun" },
+      { question: "7. Tembung 'kucing' ing basa Jawa yaiku ...", answer: "kuceng" },
+      { question: "8. Basa krama saka 'omah' yaiku ...", answer: "griya" },
+      { question: "9. Basa krama saka 'mlaku' yaiku ...", answer: "tindak" },
+      { question: "10. Tembung 'bocah' ing basa krama yaiku ...", answer: "putra" }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById("question");
+    const answerInput = document.getElementById("answer");
+    const submitBtn = document.getElementById("submit-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const resultEl = document.getElementById("result");
+    const progressBar = document.getElementById("progress-bar");
+
+    function loadQuestion() {
+      let q = quizData[currentQuestion];
+      questionEl.textContent = q.question;
+      answerInput.value = "";
+      nextBtn.style.display = "none";
+      updateProgress();
+    }
+
+    function checkAnswer() {
+      let userAnswer = answerInput.value.trim().toLowerCase();
+      let correct = quizData[currentQuestion].answer.toLowerCase();
+      if (userAnswer === correct) {
+        score++;
+        alert("✅ Wah pinter! Jawabanmu bener 🎉");
+      } else {
+        alert("❌ Salah, jawaban sing bener yaiku: " + correct + " ⭐");
+      }
+      nextBtn.style.display = "inline-block";
+    }
+
+    submitBtn.addEventListener("click", checkAnswer);
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      document.getElementById("quiz").style.display = "none";
+      resultEl.textContent = `🎊 Game rampung! Skormu: ${score} saka ${quizData.length} 🎊`;
+    }
+
+    function updateProgress() {
+      let percent = ((currentQuestion) / quizData.length) * 100;
+      progressBar.style.width = percent + "%";
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
